@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Navalha Preta Barbearia</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: barbearia premium em estilo de lançamento. Dark-first. Hero preto centralizado com poste de barbeiro horizontal em cápsula luminosa (único movimento), preços em cards grandes, clube em três planos, reserva em cartão de vidro. */
+:root{
+  --bg:linear-gradient(135deg, rgba(255,255,255,0.96), rgba(255,248,248,0.9), rgba(255,236,236,0.82)); --surface:rgba(255,255,255,0.72); --ink:#111111; --muted:#5E5E5E; --line:rgba(160,160,160,0.35); --tint:rgba(255,255,255,0.66);
+  --red:#C82525; --blue:#4D80F0; --white:#F5F5F7; --on-red:#FFFFFF; --glass:rgba(255,255,255,0.5); --err:#C0291F;
+  --hero:linear-gradient(135deg, rgba(255,255,255,0.9), rgba(255,240,240,0.8), rgba(255,228,228,0.72)); --on-hero:#111111; --hero-muted:#5A5A5A;
+  --font-display:'Inter Tight','Helvetica Neue',Arial,system-ui,sans-serif;
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){
+  --bg:linear-gradient(135deg, rgba(255,255,255,0.96), rgba(255,248,248,0.9), rgba(255,236,236,0.82)); --surface:rgba(255,255,255,0.72); --ink:#111111; --muted:#5E5E5E; --line:rgba(160,160,160,0.35); --tint:rgba(255,255,255,0.66);
+  --red:#C82525; --blue:#4D80F0; --white:#F5F5F7; --glass:rgba(255,255,255,0.5); --err:#C0291F; color-scheme:light}}
+:root[data-theme="light"]{
+  --bg:linear-gradient(135deg, rgba(255,255,255,0.96), rgba(255,248,248,0.9), rgba(255,236,236,0.82)); --surface:rgba(255,255,255,0.72); --ink:#111111; --muted:#5E5E5E; --line:rgba(160,160,160,0.35); --tint:rgba(255,255,255,0.66);
+  --red:#C82525; --blue:#4D80F0; --white:#F5F5F7; --glass:rgba(255,255,255,0.5); --err:#C0291F; color-scheme:light}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--font-body);-webkit-font-smoothing:antialiased;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:70;background:var(--hero)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.band{margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding-inline:max(16px,env(safe-area-inset-left,0px))}
+.in{max-width:1080px;margin:0 auto}
+
+nav.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:60;background:var(--glass);backdrop-filter:saturate(180%) blur(22px);-webkit-backdrop-filter:saturate(180%) blur(22px);border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+nav.top .in{display:flex;align-items:center;gap:22px;height:52px}
+.logo{font:700 17px var(--font-display);letter-spacing:.04em;text-decoration:none;margin-right:auto;text-transform:uppercase}
+.links{display:flex;gap:22px;font-size:13px;font-weight:500}
+.links a{text-decoration:none;color:var(--muted)}
+.links a:hover{color:var(--ink)}
+.pill{background:var(--red);color:var(--on-red);border:0;border-radius:999px;padding:12px 24px;font-size:17px;font-weight:500;text-decoration:none;display:inline-block;text-align:center}
+.pill:hover{filter:brightness(1.1)}
+.pill.sm{padding:6px 14px;font-size:13px}
+.pill.full{width:100%;padding:14px}
+.pill.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.lnk{color:#FF7A70;text-decoration:none;font-size:17px;padding:8px 4px}
+.lnk:hover{text-decoration:underline}
+.promo{background:var(--tint);text-align:center;font-size:13px;padding:10px 16px;color:var(--muted)}
+
+.hero{background:var(--hero);color:var(--on-hero);text-align:center;padding-top:80px;overflow:hidden}
+.hero .eyebrow{font:600 21px var(--font-display);letter-spacing:-.01em;background:linear-gradient(90deg,#111111,#a31f1f,#d32d2d);-webkit-background-clip:text;background-clip:text;color:transparent;margin:0 0 8px}
+.hero h1{font:700 clamp(48px,10vw,116px)/.96 var(--font-display);letter-spacing:-.055em;margin:0 auto 16px;max-width:11ch;
+  background:linear-gradient(180deg,#111111 20%,#8f1d1d 60%,#c82525 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-wrap:balance}
+.hero .sub{font:500 clamp(19px,2.4vw,27px)/1.25 var(--font-display);letter-spacing:-.01em;color:var(--hero-muted);margin:0 auto 28px;max-width:30ch}
+.cta{display:flex;gap:14px;justify-content:center;align-items:center;flex-wrap:wrap}
+.stage{position:relative;margin:56px auto 0;width:min(820px,100%);padding:44px 0;will-change:transform}
+.stage::before{content:"";position:absolute;inset:0 6%;background:radial-gradient(closest-side,rgba(240,69,58,.4),rgba(77,128,240,.22) 55%,transparent);filter:blur(30px)}
+.capsule{position:relative;height:clamp(48px,8vw,72px);border-radius:999px;overflow:hidden;box-shadow:inset 0 0 0 2px rgba(255,255,255,.25),0 30px 60px -20px rgba(0,0,0,.8)}
+.capsule svg{width:100%;height:100%;display:block}
+.capsule .run{animation:run 3.4s linear infinite}
+.capsule::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.38),transparent 42%,rgba(0,0,0,.34))}
+@keyframes run{to{transform:translateX(192px)}}
+.hero .meta{display:flex;justify-content:center;gap:clamp(18px,5vw,64px);flex-wrap:wrap;padding:8px 0 48px;color:var(--hero-muted);font-size:14px}
+.hero .meta b{display:block;color:var(--on-hero);font:600 28px var(--font-display);letter-spacing:-.03em}
+
+.sec{padding-block:88px 8px}
+.sec h2{font:700 clamp(32px,5vw,56px)/1.02 var(--font-display);letter-spacing:-.045em;margin:0 0 8px;text-wrap:balance}
+#clube h2{background:linear-gradient(90deg,#111111,#7c1d1d,#c82525);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sec .lead{color:var(--muted);font:500 clamp(18px,2.2vw,23px)/1.3 var(--font-display);letter-spacing:-.01em;margin:0 0 32px;max-width:36ch}
+.menu{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.item{background:var(--surface);border-radius:28px;padding:30px;display:flex;flex-direction:column;gap:6px;min-height:220px;min-width:0}
+.item h3{margin:0;font:600 24px var(--font-display);letter-spacing:-.03em}
+.item p{margin:0;color:var(--muted);font-size:15px}
+.item .pr{margin-top:auto;display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding-top:18px}
+.item .pr b{font:700 38px var(--font-display);letter-spacing:-.05em;background:linear-gradient(90deg,#111111,#7c1d1d,#c82525);-webkit-background-clip:text;background-clip:text;color:transparent}
+.item .pr span{font-size:13px;color:var(--muted)}
+.item.feat{grid-column:span 2;background:linear-gradient(135deg,#2A0C0A,#0F1C3D);color:#fff}
+.item.feat p,.item.feat .pr span{color:rgba(255,255,255,.72)}
+
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.plan{background:var(--surface);border-radius:28px;padding:32px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.plan.hot{background:linear-gradient(135deg, rgba(17,17,17,0.96), rgba(40,14,14,0.9));color:var(--white)}
+.plan .p{background:linear-gradient(90deg,#111111,#7c1d1d,#c82525);-webkit-background-clip:text;background-clip:text;color:transparent}
+.plan .p small{color:var(--muted)}
+.plan.hot .p{background:linear-gradient(90deg,#ffffff,#f4d3d3,#d62d2d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.plan.hot .p small{color:var(--white)}
+.plan h3{margin:0;font:600 20px var(--font-display);letter-spacing:-.02em;color:inherit}
+.plan .p{font:700 48px var(--font-display);letter-spacing:-.06em;line-height:1}
+.plan .p small{font:400 15px var(--font-body);letter-spacing:0;opacity:.75}
+.plan ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;font-size:15px;opacity:.82;color:inherit}
+.plan li::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--red);margin-right:12px;vertical-align:middle}
+.plan .pill{margin-top:auto}
+
+.book{padding-block:88px;margin-top:88px;background:var(--hero);color:var(--on-hero)}
+.book .in{display:grid;grid-template-columns:1fr 1.1fr;gap:48px;align-items:center}
+.book h2{font:700 clamp(34px,5.4vw,60px)/1 var(--font-display);letter-spacing:-.05em;margin:0 0 14px}
+.book .txt p{color:var(--hero-muted);font:500 20px/1.35 var(--font-display);letter-spacing:-.01em;margin:0 0 28px;max-width:30ch}
+.hours{display:grid;grid-template-columns:auto 1fr;gap:10px 28px;margin:0 0 24px;font-size:16px}
+.hours dt{color:var(--hero-muted)}
+.hours dd{margin:0;font-weight:500}
+.addr{border-top:1px solid #2B2B2F;padding-top:18px;font-weight:500}
+.addr span{display:block;color:var(--hero-muted);font-weight:400}
+.card{background:rgba(255,255,255,.07);backdrop-filter:saturate(180%) blur(26px);-webkit-backdrop-filter:saturate(180%) blur(26px);border:1px solid rgba(255,255,255,.14);border-radius:32px;padding:28px;color:#F5F5F7}
+.card .fl{font-size:13px;font-weight:600;margin:20px 0 8px;display:block;color:#A1A1A6}
+.card .fl:first-child{margin-top:0}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{border:0;background:rgba(255,255,255,.1);color:#F5F5F7;border-radius:999px;padding:9px 16px;font-size:14px;font-weight:500}
+.opts .opt{background:#D9D9D9;color:#111111}
+.opt:hover{background:rgba(255,255,255,.18)}
+.opt[aria-pressed="true"]{background:#F5F5F7;color:#111}
+.opts .opt:hover{background:#C7C7C7}
+.opts .opt[aria-pressed="true"]{background:#B5B5B5}
+.opt[disabled]{opacity:.3;text-decoration:line-through;cursor:not-allowed}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.fields input{width:100%;border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:12px 14px;background:rgba(0,0,0,.35);color:#F5F5F7;min-width:0;font-size:15px}
+.fields input::placeholder{color:#111111;font-weight:600}
+.card .pill{margin-top:18px}
+.msg{font-size:14px;margin:10px 0 0;min-height:20px;color:#A1A1A6}
+.msg.err{color:#FF8A80}
+.ticket{border:1.5px dashed rgba(255,255,255,.4);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:6px}
+.ticket small{color:#FF7A70;font-weight:600;font-size:13px}
+.ticket b{font:700 26px/1.15 var(--font-display);letter-spacing:-.03em}
+.ticket span{color:#A1A1A6}
+footer{background:var(--tint);color:var(--muted);font-size:12px;padding-block:28px calc(28px + env(safe-area-inset-bottom,0px))}
+footer .in{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+@media (max-width:900px){
+  .links{display:none}
+  nav.top .pill{margin-left:auto}
+  .book .in{grid-template-columns:1fr}
+  .menu,.plans{grid-template-columns:1fr 1fr}
+  .item.feat{grid-column:span 2}
+}
+@media (max-width:560px){
+  .menu,.plans{grid-template-columns:1fr}
+  .item.feat{grid-column:span 1}
+  .fields{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.capsule .run{animation:none}.stage{transform:none!important}}
+
+/* SEÇÃO DE CORTES */
+
+.secao-cortes {
+    background-color: #111111;
+    padding: 80px 8%;
+    text-align: center;
+    color: #ffffff;
+}
+
+/* CABEÇALHO */
+
+.cabecalho-cortes {
+    max-width: 750px;
+    margin: 0 auto 45px;
+}
+
+.subtitulo {
+    color: #c49a52;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 4px;
+}
+
+.cabecalho-cortes h1 {
+    font-size: 42px;
+    margin: 15px 0;
+    font-weight: 800;
+}
+
+.cabecalho-cortes h1 span {
+    color: #c49a52;
+}
+
+.cabecalho-cortes p {
+    color: #aaaaaa;
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+/* IMAGEM DOS CORTES */
+
+.imagem-cortes {
+    max-width: 1100px;
+    margin: 0 auto;
+    overflow: hidden;
+    border-radius: 12px;
+    border: 1px solid #383838;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.5);
+}
+
+.imagem-cortes img {
+    width: 100%;
+    height: auto;
+    display: block;
+    transition: transform 0.4s ease;
+}
+
+.imagem-cortes img:hover {
+    transform: scale(1.02);
+}
+
+/* RODAPÉ DA SEÇÃO */
+
+.rodape-cortes {
+    margin-top: 40px;
+}
+
+.rodape-cortes p {
+    color: #cccccc;
+    margin-bottom: 25px;
+    font-size: 17px;
+}
+
+.botao-agendar {
+    display: inline-block;
+    background-color: #c49a52;
+    color: #111111;
+    padding: 15px 35px;
+    text-decoration: none;
+    font-weight: bold;
+    border-radius: 5px;
+    transition: 0.3s;
+}
+
+.botao-agendar:hover {
+    background-color: #ffffff;
+    transform: translateY(-3px);
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 768px) {
+
+    .secao-cortes {
+        padding: 55px 5%;
+    }
+
+    .cabecalho-cortes h1 {
+        font-size: 30px;
+    }
+
+    .cabecalho-cortes p {
+        font-size: 14px;
+    }
+
+    .imagem-cortes {
+        border-radius: 7px;
+    }
+
+}
+
+</style>
+
+<nav class="top band">
+  <div class="in">
+    <a class="logo" href="#topo">Navalha Preta</a>
+    <div class="links"><a href="#precos">Preços</a><a href="#clube">Clube</a><a href="#reservar">Reservar</a></div>
+    <a class="pill sm" href="#reservar">Reservar</a>
+  </div>
+</nav>
+<div class="promo band">Projeto demonstrativo de portfólio. Barbearia fictícia, nenhuma reserva é enviada.</div>
+
+<header class="hero band" id="topo">
+
+
+
+
+</section>
+  <div class="in">
+    <p class="eyebrow">Navalha Preta</p>
+    <h1>Precisão em cada fio.</h1>
+    <p class="sub">Corte, barba e toalha quente com hora marcada, de terça a sábado.</p>
+    <div class="cta"><a class="pill" href="#reservar">Reservar horário</a><a class="lnk" href="#precos">Ver preços ›</a></div>
+    <div class="stage" id="stage" aria-hidden="true">
+      <div class="capsule">
+        <svg viewBox="0 0 720 72" preserveAspectRatio="xMinYMid slice"><g class="run" id="run"></g></svg>
+      </div>
+    </div>
+    <div class="meta"><div><b>45 min</b>por cliente, sem fila</div><div><b>Ter a sáb</b>9h às 20h</div><div><b>Pix e cartão</b>aceitamos todos</div></div>
+  </div>
+</header>
+<section class="secao-cortes">
+
+    <div class="cabecalho-cortes">
+        <span class="subtitulo">ESTILO E PERSONALIDADE</span>
+
+        <h1>NOSSOS <span>CORTES</span></h1>
+
+        <p>
+            Encontre o estilo perfeito para você.
+            Confira nosso catálogo de cortes e escolha
+            aquele que combina com sua personalidade.
+        </p>
+    </div>
+
+    <div class="imagem-cortes">
+        <img 
+            src="cortes.png"
+            alt="Catálogo de cortes masculinos da barbearia"
+        >
+    </div>
+
+    <div class="rodape-cortes">
+        <p>Seu estilo começa com um bom corte.</p>
+    </div>
+<section class="sec band" id="precos">
+  <div class="in">
+    <h2>Preços fechados.</h2>
+    <p class="lead">Barba sempre com toalha quente e finalização na navalha.</p>
+    <div class="menu">
+      <article class="item feat"><h3>Corte e barba</h3><p>O combo completo na mesma cadeira, com lavagem, toalha quente e hidratação.</p><div class="pr"><b>R$ 105</b><span>75 min</span></div></article>
+      <article class="item"><h3>Corte</h3><p>Tesoura ou máquina, lavagem e finalização.</p><div class="pr"><b>R$ 65</b><span>45 min</span></div></article>
+      <article class="item"><h3>Barba</h3><p>Toalha quente, navalha e hidratação.</p><div class="pr"><b>R$ 50</b><span>30 min</span></div></article>
+      <article class="item"><h3>Pezinho</h3><p>Acabamento entre um corte e outro.</p><div class="pr"><b>R$ 25</b><span>15 min</span></div></article>
+      <article class="item"><h3>Sobrancelha</h3><p>Na navalha, com desenho natural.</p><div class="pr"><b>R$ 20</b><span>15 min</span></div></article>
+    </div>
+  </div>
+</section>
+
+<section class="sec band" id="clube">
+  <div class="in">
+    <h2>Clube mensal.</h2>
+    <p class="lead">Pague uma vez por mês e tenha a cadeira reservada. Cancele quando quiser.</p>
+    <div class="plans">
+      <article class="plan"><h3>Corte</h3><div class="p">R$ 120<small> /mês</small></div><ul><li>2 cortes por mês</li><li>Pezinho incluso</li><li>Prioridade na agenda</li></ul><a class="pill ghost" href="#reservar">Quero este</a></article>
+      <article class="plan hot"><h3>Corte e barba</h3><div class="p">R$ 210<small> /mês</small></div><ul><li>2 cortes e 2 barbas</li><li>Sobrancelha inclusa</li><li>Café ou cerveja por nossa conta</li></ul><a class="pill" href="#reservar">Quero este</a></article>
+      <article class="plan"><h3>Barba</h3><div class="p">R$ 95<small> /mês</small></div><ul><li>2 barbas por mês</li><li>Toalha quente sempre</li><li>Desconto em produtos</li></ul><a class="pill ghost" href="#reservar">Quero este</a></article>
+    </div>
+  </div>
+</section>
+
+<section class="book band" id="reservar">
+  <div class="in">
+    <div class="txt">
+      <h2>Hora marcada, cadeira sua.</h2>
+      <p>Escolha o serviço, o barbeiro e o horário. Você recebe a confirmação por mensagem.</p>
+      <dl class="hours"><dt>Terça a sexta</dt><dd>9h às 20h</dd><dt>Sábado</dt><dd>9h às 18h</dd><dt>Dom e seg</dt><dd>Fechado</dd></dl>
+      <div class="addr">Av. Nações Unidas, 1.250, loja 4<span>Vila Universitária, Bauru, SP</span></div>
+    </div>
+    <div class="card" id="form">
+      <span class="fl" id="l1">Serviço</span>
+      <div class="opts" id="svc" role="group" aria-labelledby="l1"></div>
+      <span class="fl" id="l2">Barbeiro</span>
+      <div class="opts" id="bar" role="group" aria-labelledby="l2"></div>
+      <span class="fl" id="l3">Dia</span>
+      <div class="opts" id="days" role="group" aria-labelledby="l3"></div>
+      <span class="fl" id="l4">Horário</span>
+      <div class="opts" id="slots" role="group" aria-labelledby="l4"></div>
+      <div class="fields">
+        <input type="text" id="nm" placeholder="Seu nome" aria-label="Seu nome" autocomplete="name">
+        <input type="text" id="ph" placeholder="Telefone" aria-label="Telefone" inputmode="tel" autocomplete="tel">
+      </div>
+      <button class="pill full" id="go">Reservar cadeira</button>
+      <p class="msg" id="msg" role="status"></p>
+    </div>
+  </div>
+</section>
+<footer class="band"><div class="in"><span>Navalha Preta. Marca e dados fictícios criados para portfólio.</span><span>(14) 3000-0000</span></div></footer>
+
+<script>
+(function(){
+function $(i){return document.getElementById(i)}
+/* poste: faixas diagonais contíguas, ciclo de 4 cores a cada 192 unidades */
+var cols=['#F0453A','#F5F5F7','#4D80F0','#F5F5F7'],g='';
+for(var k=-6;k<20;k++){var x=k*48,c=cols[((k%4)+4)%4];
+ g+='<polygon points="'+x+',0 '+(x+48)+',0 '+(x+18)+',72 '+(x-30)+',72" fill="'+c+'"/>';}
+$('run').innerHTML=g;
+
+var SV=[['Corte','65'],['Barba','50'],['Corte e barba','105'],['Pezinho','25'],['Sobrancelha','20']];
+var BB=['Qualquer um','Davi','Rafa','Tiago'];
+var TIMES=['09:00','10:00','11:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00'];
+var st={s:0,b:0,d:0,t:null},days=[],d=new Date();
+while(days.length<6){d=new Date(d.getTime()+86400000);if(d.getDay()!==0&&d.getDay()!==1)days.push(new Date(d))}
+function taken(i){return ((days[st.d].getDate()*5+i*3+st.b*2)%5)===0}
+function draw(){
+ $('svc').innerHTML=SV.map(function(x,i){return '<button class="opt" data-s="'+i+'" aria-pressed="'+(st.s===i)+'">'+x[0]+' · R$ '+x[1]+'</button>'}).join('');
+ $('bar').innerHTML=BB.map(function(x,i){return '<button class="opt" data-b="'+i+'" aria-pressed="'+(st.b===i)+'">'+x+'</button>'}).join('');
+ $('days').innerHTML=days.map(function(x,i){return '<button class="opt" data-d="'+i+'" aria-pressed="'+(st.d===i)+'">'+x.toLocaleDateString('pt-BR',{weekday:'short',day:'numeric'}).replace('.','')+'</button>'}).join('');
+ var lim=days[st.d].getDay()===6?9:10;
+ $('slots').innerHTML=TIMES.slice(0,lim).map(function(t,i){return '<button class="opt" data-t="'+t+'" aria-pressed="'+(st.t===t)+'"'+(taken(i)?' disabled':'')+'>'+t+'</button>'}).join('');
+}
+function msg(t,e){var m=$('msg');m.textContent=t;m.className='msg'+(e?' err':'')}
+$('form').addEventListener('click',function(e){
+ var b=e.target.closest('button');if(!b)return;
+ if(b.hasAttribute('data-s')){st.s=+b.getAttribute('data-s');draw()}
+ else if(b.hasAttribute('data-b')){st.b=+b.getAttribute('data-b');st.t=null;draw()}
+ else if(b.hasAttribute('data-d')){st.d=+b.getAttribute('data-d');st.t=null;draw()}
+ else if(b.hasAttribute('data-t')&&!b.disabled){st.t=b.getAttribute('data-t');draw()}
+ else if(b.id==='go'){
+  var n=$('nm').value.trim(),p=$('ph').value.trim();
+  if(!st.t){msg('Escolha um horário para continuar.',1);return}
+  if(n.length<2){msg('Digite seu nome para reservar.',1);return}
+  if(p.replace(/\D/g,'').length<10){msg('Digite um WhatsApp com DDD, por exemplo 14 99999-0000.',1);return}
+  var when=days[st.d].toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+  $('form').innerHTML='<div class="ticket"><small>Cadeira reservada</small><b>'+n.split(' ')[0]+', '+SV[st.s][0]+' com '+(st.b?BB[st.b]:'o primeiro barbeiro livre')+'</b><span>'+when+' às '+st.t+' · R$ '+SV[st.s][1]+'</span><span style="font-size:13px;margin-top:10px">Simulação de portfólio: nenhuma mensagem foi enviada e nenhum dado foi guardado.</span></div><button class="pill ghost full" id="again" style="color:#F5F5F7">Fazer outra reserva</button>';
+ }
+ else if(b.id==='again'){location.reload()}
+});
+draw();
+var s=$('stage'),calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,tick=false;
+if(!calm)window.addEventListener('scroll',function(){
+ if(tick)return;tick=true;
+ requestAnimationFrame(function(){var y=Math.min(window.scrollY,520);s.style.transform='translateY('+(-y*0.08).toFixed(1)+'px) scale('+(1+y/2600).toFixed(3)+')';tick=false});
+},{passive:true});
+})();
+</script>
+
+<style>.vc-back{position:fixed;left:max(12px,env(safe-area-inset-left,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:9999;font:600 13px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;background:rgba(14,12,34,.82);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:11px 16px;text-decoration:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}.vc-back:hover{background:#000}</style><a class="vc-back" href="index.html">← Voltar ao portfólio</a>
