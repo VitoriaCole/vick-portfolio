@@ -1,0 +1,1066 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Balcão Dev</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700;800&family=Caveat:wght@600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: folha editorial com réguas finas. Cabeçalho fixo com as abas, hero com disco de destaque,
+   e o quadro de vagas no formato dos sites de emprego: busca, filtros, lista e painel de detalhe. */
+:root{
+  --bg:#E8E5DE; --paper:#F3F1EC; --paper-2:#DEDAD1;
+  --fg:#121211; --muted:#5F5C55;
+  --rule:#1A1917; --line:#CBC6BB; --field:#9E998D;
+  --acc-light:#DC2A1A; --acc-dark:#FF5B48;
+  --accent:var(--acc-light); --on-accent:#FFFFFF;
+  --accent-ink:color-mix(in srgb,var(--accent) 80%,#000);
+  --accent-soft:color-mix(in srgb,var(--accent) 11%,var(--paper));
+  --ink:#121211; --on-ink:#F3F1EC; --ok:#16794A;
+  --display:'Anton','Arial Narrow','Impact',sans-serif;
+  --font:'Archivo',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --script:'Caveat','Segoe Script','Bradley Hand',cursive;
+  --hdr-h:60px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#141413; --paper:#1C1B19; --paper-2:#292723;
+    --fg:#EDEAE3; --muted:#9C988F;
+    --rule:#5B5851; --line:#2D2B27; --field:#58554D;
+    --accent:var(--acc-dark); --on-accent:#141413; --accent-ink:var(--accent);
+    --ink:#EDEAE3; --on-ink:#141413; --ok:#4FD497;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#141413; --paper:#1C1B19; --paper-2:#292723;
+  --fg:#EDEAE3; --muted:#9C988F;
+  --rule:#5B5851; --line:#2D2B27; --field:#58554D;
+  --accent:var(--acc-dark); --on-accent:#141413; --accent-ink:var(--accent);
+  --ink:#EDEAE3; --on-ink:#141413; --ok:#4FD497;
+  color-scheme:dark;
+}
+:root[data-accent="cobalto"]{--acc-light:#2448E0;--acc-dark:#8EA3FF}
+:root[data-accent="verde"]{--acc-light:#0E7A4F;--acc-dark:#52D6A2}
+:root[data-accent="rosa"]{--acc-light:#C2255C;--acc-dark:#FF86B1}
+:root[data-accent="violeta"]{--acc-light:#6D3FD0;--acc-dark:#B9A0FF}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:400 1rem/1.55 var(--font);margin:0;-webkit-text-size-adjust:100%}
+h1,h2,h3,h4,p,dl,dd,dt,ul,ol,fieldset,legend{margin:0;padding:0}
+ul,ol{list-style:none}
+fieldset{border:0;min-width:0}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1200px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+[hidden]{display:none!important}
+.ic{display:inline-flex}
+.ic svg,svg.i{width:1.1em;height:1.1em;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ---------- cabeçalho ---------- */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:40}
+.hdr{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:var(--bg);border-bottom:1px solid var(--rule)}
+.hdr-in{display:flex;align-items:stretch;gap:0;min-height:var(--hdr-h)}
+.brand{display:flex;align-items:center;gap:14px;padding-right:22px;text-decoration:none}
+.brand b{font:400 1.75rem/1 var(--display);letter-spacing:.01em;text-transform:uppercase}
+.brand b i{font-style:normal;color:var(--accent-ink)}
+.brand small{font:500 .625rem/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.nav{display:flex;align-items:stretch;border-left:1px solid var(--rule)}
+.tab{position:relative;padding:0 22px;border:0;border-right:1px solid var(--rule);background:none;font:600 .75rem/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.tab:hover{color:var(--fg)}
+.tab[aria-selected="true"]{color:var(--fg)}
+.tab[aria-selected="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:4px;background:var(--accent)}
+.tab .n{margin-left:8px;padding:3px 6px;background:var(--fg);color:var(--bg);font-size:.625rem;letter-spacing:.04em}
+.tools{display:flex;align-items:center;gap:18px;margin-left:auto;padding-left:20px}
+.swatches{display:flex;align-items:center;gap:9px}
+.swatches label{position:relative;display:block;cursor:pointer}
+.swatches input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.sw{display:block;width:18px;height:18px;border-radius:50%;background:var(--sw);box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--field)}
+.swatches input:checked + .sw{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--fg)}
+.swatches input:focus-visible + .sw{outline:2px solid var(--accent);outline-offset:4px}
+.dot-btn{display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:50%;background:var(--ink);color:var(--on-ink)}
+.dot-btn:hover{background:var(--accent);color:var(--on-accent)}
+
+/* ---------- botões ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:13px 20px;border:1px solid var(--rule);border-radius:0;background:none;color:var(--fg);font:600 .75rem/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;text-decoration:none}
+.btn:hover{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+.btn-solid{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn-sm{padding:9px 12px;font-size:.6875rem}
+
+/* ---------- hero ---------- */
+.hero{border-bottom:1px solid var(--rule)}
+.hero-in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px 40px;align-items:center;padding-block:44px 48px}
+.eyebrow{display:flex;align-items:center;gap:12px;margin-bottom:22px;font:500 .6875rem/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.eyebrow::before{content:"";width:36px;height:1px;background:var(--rule);flex:none}
+h1{font:400 clamp(2.9rem,6.6vw,5.4rem)/.93 var(--display);text-transform:uppercase;letter-spacing:.005em;text-wrap:balance}
+.lede{margin-top:24px;max-width:38ch;font:500 .8125rem/1.95 var(--font);letter-spacing:.14em;text-transform:uppercase}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.stage{position:relative;min-height:440px;min-width:0}
+.disc{position:absolute;right:2%;top:46px;width:min(360px,80%);aspect-ratio:1;border-radius:50%;background:var(--accent)}
+.script{position:absolute;right:0;top:0;z-index:3;font:600 2rem/1 var(--script);transform:rotate(-6deg);white-space:nowrap}
+.script::after{content:"";display:block;width:84%;height:2px;margin:4px 0 0 auto;background:var(--fg);transform:skewX(-24deg)}
+.xh{position:absolute;z-index:3;font:400 1.5rem/1 var(--mono);opacity:.75}
+.tc,.td{position:absolute;z-index:2;display:grid;gap:8px;padding:16px;text-decoration:none}
+.tc{left:0;top:86px;width:min(340px,86%);background:var(--paper);border:1px solid var(--rule)}
+.td{right:0;bottom:4px;width:min(280px,74%);background:var(--ink);color:var(--on-ink)}
+.tc:hover,.td:hover{outline:2px solid var(--fg);outline-offset:3px}
+.tc .mono,.td .mono{font:500 .625rem/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+.tc strong{font:700 1.0625rem/1.25 var(--font)}
+.tc-foot{display:flex;justify-content:space-between;gap:12px;padding-top:10px;border-top:1px solid var(--line);font:600 .6875rem/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.td strong{font:700 .9375rem/1.3 var(--font)}
+.td .price{font:400 2rem/1 var(--display);letter-spacing:.01em}
+.ticker{border-top:1px solid var(--rule)}
+.ticker .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.ticker .c{display:flex;align-items:baseline;gap:10px;padding:14px 16px;border-left:1px solid var(--rule)}
+.ticker .c:first-child{border-left:0;padding-left:0}
+.ticker b{font:400 1.75rem/1 var(--display)}
+.ticker span{font:500 .6875rem/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+/* ---------- painéis ---------- */
+#panels{scroll-margin-top:calc(env(safe-area-inset-top,0px) + var(--hdr-h))}
+.panel{padding-bottom:72px}
+.subtabs{display:flex;flex-wrap:wrap;gap:6px 30px;padding-block:30px 24px}
+.subtab{padding:0 0 6px;border:0;border-bottom:4px solid transparent;background:none;font:400 clamp(1.55rem,3.4vw,2.3rem)/1 var(--display);letter-spacing:.01em;text-transform:uppercase;color:var(--muted)}
+.subtab:hover{color:var(--fg)}
+.subtab[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+.intro{max-width:60ch;margin-bottom:22px;color:var(--muted)}
+.cols{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:32px;align-items:start}
+.side{display:grid;gap:28px;min-width:0}
+.box{border:1px solid var(--rule);background:var(--paper);min-width:0}
+.box-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 14px;padding:14px 18px;border-bottom:1px solid var(--rule)}
+.box-h h3{font:400 1.375rem/1.1 var(--display);letter-spacing:.01em;text-transform:uppercase}
+.box-h a,.box-h .mono{font:500 .6875rem/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.box-h a{color:var(--accent-ink)}
+.empty{display:grid;gap:8px;justify-items:start;padding:22px 18px;color:var(--muted)}
+.empty code{font:500 .75rem/1.4 var(--mono);color:var(--fg)}
+
+/* formulários */
+.form{display:grid;border:1px solid var(--rule);background:var(--paper)}
+.fs{display:grid;gap:16px;padding:22px 22px 24px;border-bottom:1px solid var(--line);min-width:0}
+.fs>legend,.fs-t{font:500 .6875rem/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:0;float:left;width:100%;margin-bottom:-2px}
+.fs-t b{color:var(--accent-ink);font-weight:600;margin-right:8px}
+.field{display:grid;gap:6px;min-width:0}
+.field>label,.lbl{font-size:.8125rem;font-weight:600}
+.opt{font-weight:400;color:var(--muted)}
+.hint{font-size:.75rem;color:var(--muted)}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+input[type=text],input[type=url],input[type=number],input[type=search],select,textarea{width:100%;padding:11px 12px;border:1px solid var(--field);border-radius:0;background:var(--bg);color:var(--fg)}
+textarea{min-height:108px;resize:vertical}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:.85}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative;display:block}
+.chip input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.chip span{display:block;padding:8px 12px;border:1px solid var(--field);font-size:.8125rem;background:var(--bg);cursor:pointer}
+.chip:hover span{border-color:var(--fg)}
+.chip input:checked + span{background:var(--fg);border-color:var(--fg);color:var(--bg);font-weight:600}
+.chip input:focus-visible + span{outline:2px solid var(--accent);outline-offset:2px}
+.form-foot{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding:18px 22px}
+.form-foot .hint{flex:1 1 200px}
+
+/* logos e avatares */
+.logo{display:grid;place-items:center;width:var(--s,48px);height:var(--s,48px);flex:none;font:400 calc(var(--s,48px)*.42)/1 var(--display);letter-spacing:.02em;text-transform:uppercase}
+.lg-a{background:var(--accent);color:var(--on-accent)}
+.lg-b{background:var(--ink);color:var(--on-ink)}
+.lg-c{border:1px solid var(--rule);color:var(--fg);background:var(--bg)}
+.badge{padding:2px 6px;border:1px solid var(--field);font:500 .625rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.badge-new{border-color:var(--accent);background:var(--accent);color:var(--on-accent);font-weight:600}
+.badge-mine{border-color:var(--fg);color:var(--fg)}
+.tag{padding:4px 8px;background:var(--paper-2);font:400 .6875rem/1.3 var(--mono)}
+.tag-a{background:var(--accent-soft);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 40%,transparent)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+
+/* busca e filtros */
+.search{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) auto;border:1px solid var(--rule);background:var(--paper)}
+.search .f{display:flex;align-items:center;gap:10px;min-width:0;padding:0 16px;border-right:1px solid var(--line);color:var(--muted)}
+.search .f:focus-within{box-shadow:inset 0 0 0 2px var(--accent);color:var(--fg)}
+.search input{border:0;background:none;padding:17px 0;width:100%;min-width:0;color:var(--fg)}
+.search input:focus-visible{outline:none}
+.search .btn{border:0;padding-inline:32px}
+.fbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 0 18px}
+.pill{appearance:none;-webkit-appearance:none;width:auto;border:1px solid var(--rule);border-radius:999px;background:transparent;padding:8px 14px;font:500 .8125rem/1.2 var(--font);color:var(--fg)}
+.pill:hover{background:var(--paper-2)}
+.pill[aria-pressed="true"]{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+select.pill{padding-right:32px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238a867d' stroke-width='1.8'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;background-size:10px 7px}
+.link-btn{border:0;background:none;padding:6px 4px;font:600 .75rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink);text-decoration:underline;text-underline-offset:4px}
+.fbar .end{margin-left:auto}
+.rescount{margin-bottom:12px;font:500 .6875rem/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+/* quadro de vagas */
+.board{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start;border:1px solid var(--rule);background:var(--paper);scroll-margin-top:calc(env(safe-area-inset-top,0px) + var(--hdr-h))}
+.jlist{min-width:0;border-right:1px solid var(--rule)}
+.jitem{position:relative;display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;padding:16px 56px 16px 18px;border-bottom:1px solid var(--line)}
+.jitem:last-child{border-bottom:0}
+.jitem:hover{background:color-mix(in srgb,var(--paper-2) 55%,var(--paper))}
+.jitem[aria-current="true"]{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
+.jitem:focus-within{outline:2px solid var(--accent);outline-offset:-2px}
+.j-main{display:grid;gap:3px;min-width:0}
+.j-title{font:700 1rem/1.3 var(--font);text-wrap:balance}
+.job-link{padding:0;border:0;background:none;text-align:left;font:inherit;color:inherit}
+.job-link::after{content:"";position:absolute;inset:0}
+.job-link:focus-visible{outline:none}
+.jitem:hover .job-link{text-decoration:underline;text-underline-offset:3px}
+.j-co{font-size:.875rem;color:var(--fg)}
+.j-meta{font:500 .6875rem/1.5 var(--mono);letter-spacing:.04em;color:var(--muted)}
+.j-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:4px;font:400 .75rem/1.4 var(--mono);color:var(--muted)}
+.bm{position:absolute;z-index:2;top:12px;right:12px;display:grid;place-items:center;width:34px;height:34px;border:0;background:none;color:var(--muted)}
+.bm:hover{color:var(--accent-ink)}
+.bm[aria-pressed="true"]{color:var(--accent-ink)}
+.bm[aria-pressed="true"] svg,.btn[aria-pressed="true"] .ic svg{fill:currentColor}
+.detail{min-width:0;position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hdr-h));max-height:calc(100vh - env(safe-area-inset-top,0px) - var(--hdr-h));overflow:auto}
+.d-head{display:grid;gap:18px;padding:24px 28px 22px;border-bottom:1px solid var(--line)}
+.d-id{display:flex;gap:16px;align-items:flex-start}
+.d-title{font:800 clamp(1.35rem,2.4vw,1.75rem)/1.15 var(--font);letter-spacing:-.015em;text-wrap:balance}
+.d-co{margin-top:6px;font-size:.9375rem}
+.d-meta{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font:500 .6875rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.d-meta .st{display:inline-flex;align-items:center;gap:6px;color:var(--fg)}
+.d-meta .st::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.d-act{display:flex;flex-wrap:wrap;gap:8px}
+.back{display:none;align-items:center;gap:8px;padding:8px 0;border:0;background:none;font:600 .75rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.contact{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 14px;border:1px dashed var(--field);background:var(--bg)}
+.contact .lbl{font:500 .6875rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.contact code{font:500 .875rem/1.4 var(--mono);overflow-wrap:anywhere;user-select:all}
+.d-body{display:grid;gap:26px;padding:24px 28px 30px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line)}
+.facts>div{padding:12px 14px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-width:0}
+.facts>div:nth-child(3n){border-right:0}
+.facts>div:nth-last-child(-n+3){border-bottom:0}
+.facts dt{margin-bottom:5px;font:500 .625rem/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.facts dd{font-weight:600;font-size:.875rem;overflow-wrap:anywhere}
+.d-sec h4{margin-bottom:10px;font:400 1.125rem/1.1 var(--display);letter-spacing:.01em;text-transform:uppercase}
+.d-sec p{max-width:65ch;overflow-wrap:anywhere}
+.sim{display:grid;gap:0;border:1px solid var(--line)}
+.sim button{display:flex;align-items:center;gap:12px;padding:10px 12px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}
+.sim li:last-child button{border-bottom:0}
+.sim button:hover{background:var(--paper-2)}
+.sim span{min-width:0}
+.sim b{display:block;font-size:.875rem;font-weight:600}
+.sim small{font:400 .6875rem/1.4 var(--mono);color:var(--muted)}
+.d-empty{display:grid;gap:8px;justify-items:start;padding:32px 28px;color:var(--muted)}
+
+/* devs */
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.dcard{display:grid;gap:12px;align-content:start;padding:18px;border:1px solid var(--rule);background:var(--paper);min-width:0}
+.dc-top{display:flex;gap:12px;align-items:center}
+.dc-who{font-weight:700;font-size:.9375rem}
+.dc-sub{font:400 .6875rem/1.4 var(--mono);color:var(--muted)}
+.dcard h3{font:700 1.0625rem/1.3 var(--font);text-wrap:balance}
+.dcard p.d{overflow-wrap:anywhere;font-size:.9375rem}
+.dc-foot{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 16px;margin-top:2px;padding-top:12px;border-top:1px solid var(--line)}
+.price{font:400 1.75rem/1 var(--display);letter-spacing:.01em}
+.price small{display:block;margin-bottom:4px;font:500 .625rem/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.dc-foot .pz{font:500 .75rem/1.4 var(--mono);color:var(--muted)}
+.dc-foot a{font:600 .6875rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink)}
+.dcard .contact{margin-top:-2px}
+.mrow,.mini{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line)}
+.mrow:last-child,.mini:last-child{border-bottom:0}
+.mr-main{flex:1;min-width:0}
+.mr-t{font-weight:600;font-size:.9375rem;overflow-wrap:anywhere}
+.mr-m{font:400 .6875rem/1.4 var(--mono);color:var(--muted)}
+.mr-a{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.mini button{display:flex;align-items:center;gap:12px;width:100%;padding:0;border:0;background:none;text-align:left}
+.mini b{display:block;font-size:.875rem}
+.mini small{display:block;font:400 .6875rem/1.4 var(--mono);color:var(--muted)}
+
+/* chamada final e rodapé */
+.band{position:relative;overflow:hidden;background:var(--ink);color:var(--on-ink);border-top:1px solid var(--rule)}
+.band .wrap{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px;padding-block:44px}
+.band::after{content:"";position:absolute;right:-70px;top:-90px;width:300px;aspect-ratio:1;border-radius:50%;background:var(--accent);opacity:.95}
+.band h2{position:relative;z-index:1;font:400 clamp(2.2rem,5.5vw,4rem)/.95 var(--display);text-transform:uppercase;text-wrap:balance}
+.band .btn{position:relative;z-index:1}
+.band .btn-solid:hover{background:var(--on-ink);border-color:var(--on-ink);color:var(--ink)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;padding-block:22px;font:400 .6875rem/1.7 var(--mono);letter-spacing:.04em;color:var(--muted)}
+footer b{font:400 1.25rem/1 var(--display);letter-spacing:.01em;color:var(--fg);text-transform:uppercase}
+.toast-wrap{position:fixed;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));pointer-events:none;z-index:50}
+.toast{max-width:480px;padding:12px 16px;background:var(--fg);color:var(--bg);font-size:.875rem;font-weight:500;opacity:0;transform:translateY(8px);transition:opacity .18s,transform .18s}
+.toast.show{opacity:1;transform:none}
+
+/* ---------- responsivo ---------- */
+@media (max-width:1000px){
+  .cols{grid-template-columns:minmax(0,1fr)}
+  .hero-in{grid-template-columns:minmax(0,1fr);padding-block:36px 32px}
+  .stage{min-height:400px}
+}
+@media (max-width:900px){
+  :root{--hdr-h:104px}
+  .hdr-in{flex-wrap:wrap}
+  .brand small{display:none}
+  .brand{min-height:56px}
+  .nav{order:3;flex:1 1 100%;border-left:0;border-top:1px solid var(--rule);margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px)))}
+  .tab{flex:1;padding:15px 8px;border-right:0;border-left:1px solid var(--rule)}
+  .tab:first-child{border-left:0}
+  .board{grid-template-columns:minmax(0,1fr)}
+  .jlist{border-right:0}
+  .detail{position:static;max-height:none;overflow:visible}
+  .board:not([data-view="detail"]) .detail{display:none}
+  .board[data-view="detail"] .jlist{display:none}
+  .back{display:inline-flex}
+  .cards{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+  .search{grid-template-columns:minmax(0,1fr)}
+  .search .f{border-right:0;border-bottom:1px solid var(--line)}
+  .search .btn{padding-block:16px}
+  .row2{grid-template-columns:minmax(0,1fr)}
+  .fs{padding:18px 16px 20px}
+  .form-foot{padding:16px}
+  .d-head,.d-body{padding-inline:18px}
+  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .facts>div:nth-child(3n){border-right:1px solid var(--line)}
+  .facts>div:nth-child(2n){border-right:0}
+  .facts>div:nth-last-child(-n+3){border-bottom:1px solid var(--line)}
+  .facts>div:nth-last-child(-n+2){border-bottom:0}
+  .ticker .c{flex-direction:column;gap:2px;padding:12px 10px}
+  .ticker .c:first-child{padding-left:0}
+  .stage{min-height:420px}
+  .band::after{right:-110px;top:-120px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+
+<header class="hdr">
+  <div class="wrap hdr-in">
+    <a class="brand" href="#empresa" id="brand"><b>Balcão<i>/</i>Dev</b><small>sites · apps<br>automação</small></a>
+    <div class="nav" role="tablist" aria-label="Perfil" id="main-tabs">
+      <button class="tab" role="tab" id="tab-empresa" aria-controls="panel-empresa" type="button" data-tab="empresa">Sou empresa</button>
+      <button class="tab" role="tab" id="tab-dev" aria-controls="panel-dev" type="button" data-tab="dev">Sou dev<span class="n" id="n-dev">0</span></button>
+    </div>
+    <div class="tools">
+      <fieldset class="swatches" id="swatches"><legend class="sr">Cor de destaque</legend></fieldset>
+      <button class="dot-btn" id="theme-btn" type="button" aria-label="Alternar entre tema claro e escuro">
+        <svg class="i" id="ic-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="i" id="ic-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-in">
+    <div>
+      <p class="eyebrow">Balcão de trabalhos para quem programa</p>
+      <h1>Ache o dev.<br>Ache o trabalho.</h1>
+      <p class="lede">Empresas publicam o site ou serviço que precisam. Devs buscam vagas e anunciam o que fazem.</p>
+      <div class="cta">
+        <a class="btn btn-solid" href="#empresa">Publicar pedido <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span></a>
+        <a class="btn" href="#dev">Ver vagas abertas <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span></a>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="disc" aria-hidden="true"></div>
+      <p class="script">feito de dev para devs</p>
+      <span class="xh" style="left:6%;top:36px" aria-hidden="true">+</span>
+      <span class="xh" style="right:6%;bottom:112px" aria-hidden="true">+</span>
+      <a class="tc" id="hero-job" href="#dev"></a>
+      <a class="td" id="hero-dev" href="#empresa-devs"></a>
+    </div>
+  </div>
+  <div class="ticker">
+    <div class="wrap">
+      <div class="c"><b id="st-vagas">0</b><span>vagas abertas</span></div>
+      <div class="c"><b id="st-devs">0</b><span>devs anunciando</span></div>
+      <div class="c"><b id="st-serv">0</b><span>tipos de serviço</span></div>
+    </div>
+  </div>
+</section>
+
+<main id="panels">
+  <!-- SOU EMPRESA -->
+  <section class="panel" id="panel-empresa" role="tabpanel" aria-labelledby="tab-empresa">
+    <div class="wrap">
+      <div class="subtabs" role="tablist" aria-label="Área da empresa">
+        <button class="subtab" role="tab" id="sub-publicar" aria-controls="view-publicar" type="button" data-go="empresa">Publicar pedido</button>
+        <button class="subtab" role="tab" id="sub-devs" aria-controls="view-devs" type="button" data-go="empresa-devs">Encontrar devs</button>
+      </div>
+
+      <div id="view-publicar" role="tabpanel" aria-labelledby="sub-publicar">
+        <p class="intro">Descreva o serviço em poucas linhas. Os devs veem o pedido na busca de vagas e chamam você pelo contato que informar.</p>
+        <div class="cols">
+          <form class="form" id="form-pedido" aria-label="Novo pedido">
+            <fieldset class="fs">
+              <legend><span class="fs-t"><b>01</b>Negócio</span></legend>
+              <div class="field">
+                <label for="p-titulo">Título do pedido</label>
+                <input type="text" id="p-titulo" name="titulo" maxlength="90" required placeholder="Ex.: Site com cardápio para padaria">
+              </div>
+              <div class="row2">
+                <div class="field">
+                  <label for="p-negocio">Tipo de negócio</label>
+                  <input type="text" id="p-negocio" name="tipoNegocio" maxlength="40" required list="tipos-negocio" placeholder="Padaria, salão, clínica…">
+                  <datalist id="tipos-negocio"></datalist>
+                </div>
+                <div class="field">
+                  <label for="p-local">Cidade ou “Remoto”</label>
+                  <input type="text" id="p-local" name="local" maxlength="40" required placeholder="Ex.: Campinas, SP">
+                </div>
+              </div>
+            </fieldset>
+            <fieldset class="fs">
+              <legend><span class="fs-t"><b>02</b>Serviço</span></legend>
+              <div class="field">
+                <span class="lbl" id="p-serv-l">Tipo de serviço</span>
+                <div class="chips" id="p-servicos" role="radiogroup" aria-labelledby="p-serv-l"></div>
+              </div>
+              <div class="field">
+                <label for="p-desc">O que precisa ser feito</label>
+                <textarea id="p-desc" name="descricao" maxlength="600" minlength="30" required placeholder="Conte o que o negócio faz, o que o site ou sistema precisa ter e o que já existe hoje."></textarea>
+                <span class="hint">Mínimo de 30 caracteres.</span>
+              </div>
+            </fieldset>
+            <fieldset class="fs">
+              <legend><span class="fs-t"><b>03</b>Orçamento e contato</span></legend>
+              <div class="row2">
+                <div class="field">
+                  <label for="p-orc">Orçamento</label>
+                  <select id="p-orc" name="orcamento" required></select>
+                </div>
+                <div class="field">
+                  <label for="p-prazo">Prazo</label>
+                  <select id="p-prazo" name="prazo" required></select>
+                </div>
+              </div>
+              <div class="field">
+                <label for="p-contato">Contato para o dev</label>
+                <input type="text" id="p-contato" name="contato" maxlength="80" required placeholder="WhatsApp ou e-mail">
+                <span class="hint">Aparece só para quem clicar em “Ver contato”.</span>
+              </div>
+            </fieldset>
+            <div class="form-foot">
+              <button class="btn btn-solid" type="submit">Publicar pedido</button>
+              <span class="hint">O pedido entra na busca de vagas na hora.</span>
+            </div>
+          </form>
+
+          <div class="side">
+            <div class="box" id="mine-block">
+              <div class="box-h"><h3>Seus pedidos</h3><span class="mono">salvos neste navegador</span></div>
+              <ul id="mine-list"></ul>
+            </div>
+            <div class="box">
+              <div class="box-h"><h3>Devs recentes</h3><a href="#empresa-devs">Ver todos</a></div>
+              <ul id="mini-list"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="view-devs" role="tabpanel" aria-labelledby="sub-devs" hidden>
+        <p class="intro">Veja o que cada dev oferece, o preço inicial e o prazo médio. O contato aparece ao clicar em “Ver contato”.</p>
+        <div class="search" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+          <label class="f"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span class="sr">Buscar devs</span><input type="search" id="d-q" placeholder="Tecnologia, serviço ou nome"></label>
+          <label class="f" style="border-right:0"><span class="sr">Tipo de serviço</span><select id="d-serv" class="pill" style="border:0;width:100%;padding-left:0;background-color:transparent"></select></label>
+        </div>
+        <p class="rescount" id="devs-count" style="margin-top:16px" aria-live="polite"></p>
+        <div class="cards" id="devs-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SOU DEV -->
+  <section class="panel" id="panel-dev" role="tabpanel" aria-labelledby="tab-dev" hidden>
+    <div class="wrap">
+      <div class="subtabs" role="tablist" aria-label="Área do dev">
+        <button class="subtab" role="tab" id="sub-vagas" aria-controls="view-vagas" type="button" data-go="dev">Buscar vagas</button>
+        <button class="subtab" role="tab" id="sub-anunciar" aria-controls="view-anunciar" type="button" data-go="dev-servicos">Anunciar serviço</button>
+      </div>
+
+      <div id="view-vagas" role="tabpanel" aria-labelledby="sub-vagas">
+        <form class="search" id="search-form" role="search" aria-label="Buscar vagas">
+          <label class="f"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span class="sr">Palavra-chave</span><input type="search" id="f-q" placeholder="Serviço, negócio ou palavra-chave"></label>
+          <label class="f"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.7-6.5-11a6.5 6.5 0 0 1 13 0c0 5.3-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span class="sr">Cidade ou remoto</span><input type="search" id="f-loc" placeholder="Cidade ou remoto"></label>
+          <button class="btn btn-solid" type="submit">Buscar</button>
+        </form>
+        <div class="fbar">
+          <select class="pill" id="f-serv" aria-label="Tipo de serviço"></select>
+          <select class="pill" id="f-orc" aria-label="Orçamento"></select>
+          <button class="pill" type="button" id="chip-remoto" aria-pressed="false">Só remoto</button>
+          <button class="pill" type="button" id="chip-novas" aria-pressed="false">Novas (24 h)</button>
+          <button class="pill" type="button" id="chip-salvas" aria-pressed="false">Salvas (0)</button>
+          <button class="link-btn" type="button" id="f-clear" hidden>Limpar filtros</button>
+          <select class="pill end" id="f-sort" aria-label="Ordenar por"><option value="recentes">Mais recentes</option><option value="orcamento">Maior orçamento</option></select>
+        </div>
+        <p class="rescount" id="pedidos-count" aria-live="polite"></p>
+        <div class="board" id="board" data-view="list">
+          <ul class="jlist" id="jlist" aria-label="Vagas abertas"></ul>
+          <section class="detail" id="detail" aria-label="Detalhes da vaga"></section>
+        </div>
+      </div>
+
+      <div id="view-anunciar" role="tabpanel" aria-labelledby="sub-anunciar" hidden>
+        <p class="intro">Empresas buscam devs pelo tipo de serviço, preço inicial e prazo. Anuncie o que você faz e deixe um contato.</p>
+        <div class="cols">
+          <form class="form" id="form-servico" aria-label="Novo anúncio de serviço">
+            <fieldset class="fs">
+              <legend><span class="fs-t"><b>01</b>Você</span></legend>
+              <div class="row2">
+                <div class="field">
+                  <label for="s-nome">Seu nome</label>
+                  <input type="text" id="s-nome" name="nome" maxlength="40" required placeholder="Nome e inicial do sobrenome">
+                </div>
+                <div class="field">
+                  <label for="s-servico">Serviço principal</label>
+                  <select id="s-servico" name="servico" required></select>
+                </div>
+              </div>
+              <div class="field">
+                <label for="s-titulo">Título do anúncio</label>
+                <input type="text" id="s-titulo" name="titulo" maxlength="80" required placeholder="Ex.: Sites rápidos para pequenos negócios">
+              </div>
+              <div class="field">
+                <label for="s-stack">Tecnologias <span class="opt">(separe por vírgula)</span></label>
+                <input type="text" id="s-stack" name="stack" maxlength="120" placeholder="React, Node.js, WordPress">
+              </div>
+              <div class="field">
+                <label for="s-desc">Como você trabalha</label>
+                <textarea id="s-desc" name="descricao" maxlength="500" minlength="30" required placeholder="Que tipo de cliente atende, o que entrega junto com o projeto e como funciona o suporte depois."></textarea>
+              </div>
+            </fieldset>
+            <fieldset class="fs">
+              <legend><span class="fs-t"><b>02</b>Preço e contato</span></legend>
+              <div class="row2">
+                <div class="field">
+                  <label for="s-preco">A partir de (R$)</label>
+                  <input type="number" id="s-preco" name="preco" min="0" step="50" inputmode="numeric" required placeholder="900">
+                </div>
+                <div class="field">
+                  <label for="s-prazo">Prazo médio</label>
+                  <select id="s-prazo" name="prazo" required></select>
+                </div>
+              </div>
+              <div class="field">
+                <label for="s-port">Portfólio <span class="opt">(opcional)</span></label>
+                <input type="url" id="s-port" name="portfolio" maxlength="160" pattern="https://.*" title="O endereço precisa começar com https://" placeholder="https://seusite.dev">
+              </div>
+              <div class="field">
+                <label for="s-contato">Contato</label>
+                <input type="text" id="s-contato" name="contato" maxlength="80" required placeholder="WhatsApp ou e-mail">
+                <span class="hint">Aparece só para quem clicar em “Ver contato”.</span>
+              </div>
+            </fieldset>
+            <div class="form-foot">
+              <button class="btn btn-solid" type="submit">Publicar anúncio</button>
+              <span class="hint">O anúncio entra na busca de devs na hora.</span>
+            </div>
+          </form>
+          <div class="side">
+            <div class="box">
+              <div class="box-h"><h3>Seus anúncios</h3><span class="mono">salvos neste navegador</span></div>
+              <div id="my-ads"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Tem um projeto?<br>Publique agora.</h2>
+    <a class="btn btn-solid" href="#empresa">Publicar pedido <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span></a>
+  </div>
+</section>
+<footer>
+  <div class="wrap">
+    <b>Balcão/Dev</b>
+    <span>Pedidos e anúncios ficam salvos só neste navegador. Itens marcados como “exemplo” são fictícios.</span>
+  </div>
+</footer>
+
+<div class="toast-wrap"><div class="toast" id="toast" role="status" aria-live="polite"></div></div>
+
+<script>
+(function(){
+  var $=function(s,r){return (r||document).querySelector(s)};
+  var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+  function el(tag,props,kids){
+    var n=document.createElement(tag);
+    if(props){for(var k in props){var v=props[k];
+      if(k==='class')n.className=v;
+      else if(k==='text')n.textContent=v;
+      else if(v!==false&&v!=null)n.setAttribute(k,v===true?'':v);}}
+    (kids||[]).forEach(function(c){if(c==null||c===false)return;n.append(c.nodeType?c:document.createTextNode(c));});
+    return n;
+  }
+  function norm(s){return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');}
+  var ICON={
+    arrow:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>',
+    back:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg>',
+    bm:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11v17L12 16.5l-5.5 4z"/></svg>'
+  };
+  function icon(n){var s=document.createElement('span');s.className='ic';s.innerHTML=ICON[n];return s;}
+
+  /* ---------- dados ---------- */
+  var SERVICOS=['Site institucional','Loja virtual','Landing page','Agendamento online','Ajustes e manutenção','App mobile','Automação e integrações','SEO e desempenho'];
+  var ORCAMENTOS=['Até R$ 500','R$ 500 a R$ 1.500','R$ 1.500 a R$ 5.000','Acima de R$ 5.000','A combinar'];
+  var ORC_RANK={'A combinar':0,'Até R$ 500':1,'R$ 500 a R$ 1.500':2,'R$ 1.500 a R$ 5.000':3,'Acima de R$ 5.000':4};
+  var PRAZOS=['Urgente (até 1 semana)','Até 2 semanas','Até 1 mês','1 a 3 meses','Sem pressa'];
+  var PRAZOS_OFERTA=['1 semana','2 semanas','1 mês','2 a 3 meses','Depende do escopo'];
+  var NEGOCIOS=['Padaria','Salão de beleza','Barbearia','Clínica','Restaurante','Loja de roupas','Academia','Escritório contábil','Pet shop','Oficina mecânica'];
+  var ACCENTS=[
+    {id:'vermelho',nome:'Vermelho',sw:'#DC2A1A'},
+    {id:'cobalto',nome:'Cobalto',sw:'#2448E0'},
+    {id:'verde',nome:'Pinheiro',sw:'#0E7A4F'},
+    {id:'rosa',nome:'Amora',sw:'#C2255C'},
+    {id:'violeta',nome:'Violeta',sw:'#6D3FD0'}
+  ];
+  var DAY=86400000,NOW=Date.now();
+  function dAgo(d){return NOW-Math.round(d*DAY);}
+
+  var SEED_PEDIDOS=[
+    {id:148,titulo:'Site com cardápio e encomendas pelo WhatsApp',tipoNegocio:'Padaria',servico:'Site institucional',orcamento:'R$ 500 a R$ 1.500',prazo:'Até 1 mês',local:'Campinas, SP',descricao:'Temos duas lojas e hoje só aparecemos no Instagram. Queremos um site simples com cardápio, horários, endereço de cada loja e um botão para encomendar bolos pelo WhatsApp.',contato:'exemplo@padaria.test',ts:dAgo(.3)},
+    {id:147,titulo:'Agendamento online para salão de beleza',tipoNegocio:'Salão de beleza',servico:'Agendamento online',orcamento:'R$ 1.500 a R$ 5.000',prazo:'1 a 3 meses',local:'Recife, PE',descricao:'Seis profissionais, cada uma com agenda própria. A cliente escolhe o serviço, a profissional e o horário, e recebe um lembrete por mensagem na véspera.',contato:'(81) 90000-0000',ts:dAgo(1.2)},
+    {id:146,titulo:'Página única para a inauguração da barbearia',tipoNegocio:'Barbearia',servico:'Landing page',orcamento:'Até R$ 500',prazo:'Urgente (até 1 semana)',local:'Remoto',descricao:'Inauguramos em duas semanas. Precisamos de uma página com mapa, tabela de preços, fotos e o link de agendamento que já existe em outro serviço.',contato:'exemplo@barbearia.test',ts:dAgo(2)},
+    {id:145,titulo:'Loja virtual para brechó de peças únicas',tipoNegocio:'Loja de roupas',servico:'Loja virtual',orcamento:'R$ 1.500 a R$ 5.000',prazo:'1 a 3 meses',local:'Curitiba, PR',descricao:'Cada peça existe uma vez só, então o estoque de cada produto é 1. Precisa de cadastro rápido pelo celular, frete por CEP e pagamento por Pix e cartão.',contato:'(41) 90000-0000',ts:dAgo(3)},
+    {id:144,titulo:'Corrigir lentidão no site da clínica odontológica',tipoNegocio:'Clínica',servico:'Ajustes e manutenção',orcamento:'Até R$ 500',prazo:'Até 2 semanas',local:'Belo Horizonte, MG',descricao:'O site foi feito em WordPress por outra agência e está lento no celular. Precisamos otimizar as imagens, consertar o formulário de contato e revisar o certificado HTTPS.',contato:'exemplo@clinica.test',ts:dAgo(5)},
+    {id:143,titulo:'Enviar pedidos do cardápio digital para a impressora da cozinha',tipoNegocio:'Restaurante',servico:'Automação e integrações',orcamento:'A combinar',prazo:'Até 1 mês',local:'Remoto',descricao:'Os pedidos chegam em um painel web e a cozinha imprime manualmente. Queremos que cada pedido novo saia direto na impressora térmica.',contato:'(11) 90000-0000',ts:dAgo(7)},
+    {id:142,titulo:'Aplicativo de check-in para alunos',tipoNegocio:'Academia',servico:'App mobile',orcamento:'Acima de R$ 5.000',prazo:'1 a 3 meses',local:'Porto Alegre, RS',descricao:'O aluno faz check-in por QR code na entrada, vê o plano contratado e recebe aviso de vencimento. A recepção precisa de uma lista de presença do dia.',contato:'exemplo@academia.test',ts:dAgo(10)},
+    {id:141,titulo:'Presença no Google para escritório contábil',tipoNegocio:'Escritório contábil',servico:'SEO e desempenho',orcamento:'R$ 500 a R$ 1.500',prazo:'Sem pressa',local:'Remoto',descricao:'Já temos um site institucional. Queremos aparecer nas buscas da nossa cidade, organizar as páginas de serviços e configurar o perfil da empresa no Google.',contato:'exemplo@contabil.test',ts:dAgo(14)}
+  ].map(function(p){p.exemplo=true;return p;});
+  var SEED_SERVICOS=[
+    {id:'s1',nome:'Marina T.',titulo:'Sites rápidos para pequenos negócios',servico:'Site institucional',stack:['HTML','CSS','JavaScript','WordPress'],preco:900,prazo:'2 semanas',descricao:'Faço sites para padarias, salões e consultórios. Entrego com domínio configurado, perfil no Google e um vídeo curto ensinando a atualizar o conteúdo.',contato:'exemplo@marina.test',ts:dAgo(1.5)},
+    {id:'s2',nome:'Rafael A.',titulo:'Agendamento e painel administrativo',servico:'Agendamento online',stack:['React','Node.js','PostgreSQL'],preco:3500,prazo:'2 a 3 meses',descricao:'Sistema de agenda com várias profissionais, lembretes e painel para o dono do negócio ver faturamento e horários livres.',contato:'(19) 90000-0000',ts:dAgo(4)},
+    {id:'s3',nome:'Júlia P.',titulo:'Lojas virtuais com Pix e frete',servico:'Loja virtual',stack:['Shopify','Nuvemshop','Liquid'],preco:2200,prazo:'1 mês',descricao:'Monto a loja, configuro Pix, cartão e cálculo de frete, e deixo o catálogo inicial cadastrado. Suporte por 30 dias depois da entrega.',contato:'exemplo@julia.test',ts:dAgo(6)},
+    {id:'s4',nome:'Diego M.',titulo:'Automação da rotina do negócio',servico:'Automação e integrações',stack:['Python','APIs','Planilhas'],preco:600,prazo:'Depende do escopo',descricao:'Integro planilhas, WhatsApp, impressoras e sistemas de pagamento para tirar tarefas repetitivas do dia a dia da equipe.',contato:'(31) 90000-0000',ts:dAgo(9)}
+  ].map(function(s){s.exemplo=true;return s;});
+
+  /* ---------- armazenamento (só neste navegador) ---------- */
+  var KEY='balcaodev:v2';
+  function load(){try{var r=localStorage.getItem(KEY);return r?JSON.parse(r):{};}catch(e){return {};}}
+  var store=Object.assign({accent:'vermelho',theme:null,pedidos:[],servicos:[],saved:[],next:149},load());
+  function persist(){try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}}
+  function allPedidos(){return store.pedidos.concat(SEED_PEDIDOS).sort(function(a,b){return b.ts-a.ts;});}
+  function allServicos(){return store.servicos.concat(SEED_SERVICOS).sort(function(a,b){return b.ts-a.ts;});}
+  function findPedido(id){return allPedidos().filter(function(p){return p.id===id;})[0];}
+
+  /* ---------- utilidades ---------- */
+  var reduced=function(){return window.matchMedia('(prefers-reduced-motion: reduce)').matches;};
+  var mqMobile=window.matchMedia('(max-width:900px)');
+  function ago(ts){
+    var m=Math.round((Date.now()-ts)/60000);
+    if(m<2)return 'agora';
+    if(m<60)return 'há '+m+' min';
+    var h=Math.round(m/60);
+    if(h<24)return 'há '+h+' h';
+    var d=Math.round(h/24);
+    return d===1?'há 1 dia':'há '+d+' dias';
+  }
+  function isNew(p){return Date.now()-p.ts<DAY;}
+  function isRemote(p){return norm(p.local).indexOf('remot')>-1;}
+  function money(n){return 'R$ '+Number(n).toLocaleString('pt-BR');}
+  var toastTimer;
+  function toast(msg){var t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show');},3200);}
+  function flash(btn,txt){var old=btn.dataset.old||btn.textContent;btn.dataset.old=old;btn.textContent=txt;setTimeout(function(){btn.textContent=old;},1600);}
+  function copy(text,btn,node){
+    (async function(){
+      try{await navigator.clipboard.writeText(text);flash(btn,'Copiado');}
+      catch(e){var r=document.createRange();r.selectNodeContents(node);var s=window.getSelection();s.removeAllRanges();s.addRange(r);flash(btn,'Selecionado');}
+    })();
+  }
+  function fillSelect(sel,list,placeholder){
+    if(placeholder!==undefined)sel.append(el('option',{value:'',text:placeholder}));
+    list.forEach(function(v){sel.append(el('option',{value:v,text:v}));});
+  }
+  function initials(t,two){
+    var w=String(t).replace(/[^A-Za-zÀ-ÿ ]/g,'').split(/\s+/).filter(Boolean);
+    if(!w.length)return '?';
+    if(two&&w.length>1)return (w[0][0]+w[1][0]).toUpperCase();
+    return w[0].slice(0,2).toUpperCase();
+  }
+  function variant(key){var h=0,s=String(key);for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return ['lg-a','lg-b','lg-c'][h%3];}
+  function logo(text,key,size,two){
+    var n=el('span',{class:'logo '+variant(key),'aria-hidden':'true',text:initials(text,two)});
+    if(size)n.style.setProperty('--s',size+'px');
+    return n;
+  }
+  function go(h){if(location.hash==='#'+h)route(true);else location.hash=h;}
+
+  /* ---------- peças ---------- */
+  function contactBox(text){
+    var code=el('code',{text:text});
+    var btn=el('button',{class:'btn btn-sm',type:'button',text:'Copiar'});
+    btn.addEventListener('click',function(){copy(text,btn,code);});
+    return el('div',{class:'contact',hidden:true},[el('span',{class:'lbl',text:'contato'}),code,btn]);
+  }
+  function revealBtn(box){
+    var b=el('button',{class:'btn btn-solid',type:'button','aria-expanded':'false',text:'Ver contato'});
+    b.addEventListener('click',function(){
+      var open=box.hidden;box.hidden=!open;
+      b.setAttribute('aria-expanded',String(open));
+      b.textContent=open?'Ocultar contato':'Ver contato';
+    });
+    return b;
+  }
+  function isSaved(id){return store.saved.indexOf(id)>-1;}
+  function bmButton(id){
+    var b=el('button',{class:'bm',type:'button','data-save':id,'aria-pressed':String(isSaved(id)),'aria-label':isSaved(id)?'Remover dos salvos':'Salvar vaga'});
+    b.append(icon('bm'));
+    b.addEventListener('click',function(){toggleSave(id);});
+    return b;
+  }
+  function toggleSave(id){
+    var i=store.saved.indexOf(id);
+    if(i>-1)store.saved.splice(i,1);else store.saved.push(id);
+    persist();syncSaved();
+    if(fil().salvas)renderPedidos();
+  }
+  function syncSaved(){
+    $$('[data-save]').forEach(function(b){
+      var id=Number(b.dataset.save),on=isSaved(id);
+      b.setAttribute('aria-pressed',String(on));
+      if(b.classList.contains('bm'))b.setAttribute('aria-label',on?'Remover dos salvos':'Salvar vaga');
+      var l=$('.lbl',b);if(l)l.textContent=on?'Salva':'Salvar';
+    });
+    $('#chip-salvas').textContent='Salvas ('+store.saved.length+')';
+  }
+
+  /* ---------- vagas (lista + detalhe) ---------- */
+  var sel=null,detailFor=null;
+  function fil(){
+    return {q:$('#f-q').value.trim(),loc:$('#f-loc').value.trim(),serv:$('#f-serv').value,orc:$('#f-orc').value,sort:$('#f-sort').value,
+      remoto:$('#chip-remoto').getAttribute('aria-pressed')==='true',novas:$('#chip-novas').getAttribute('aria-pressed')==='true',salvas:$('#chip-salvas').getAttribute('aria-pressed')==='true'};
+  }
+  function clearFilters(){
+    $('#f-q').value='';$('#f-loc').value='';$('#f-serv').value='';$('#f-orc').value='';$('#f-sort').value='recentes';
+    ['#chip-remoto','#chip-novas','#chip-salvas'].forEach(function(s){$(s).setAttribute('aria-pressed','false');});
+  }
+  function filtered(){
+    var f=fil();
+    var list=allPedidos().filter(function(p){
+      if(f.serv&&p.servico!==f.serv)return false;
+      if(f.orc&&p.orcamento!==f.orc)return false;
+      if(f.remoto&&!isRemote(p))return false;
+      if(f.novas&&!isNew(p))return false;
+      if(f.salvas&&!isSaved(p.id))return false;
+      if(f.loc&&norm(p.local).indexOf(norm(f.loc))<0)return false;
+      if(f.q){
+        var hay=norm([p.titulo,p.descricao,p.tipoNegocio,p.servico].join(' '));
+        if(!norm(f.q).split(/\s+/).filter(Boolean).every(function(w){return hay.indexOf(w)>-1;}))return false;
+      }
+      return true;
+    });
+    if(f.sort==='orcamento')list.sort(function(a,b){return (ORC_RANK[b.orcamento]-ORC_RANK[a.orcamento])||(b.ts-a.ts);});
+    return list;
+  }
+  function jobItem(p){
+    var btn=el('button',{class:'job-link',type:'button',text:p.titulo});
+    btn.addEventListener('click',function(){select(p.id,true);});
+    return el('li',{class:'jitem','data-id':p.id,'aria-current':String(p.id===sel)},[
+      logo(p.tipoNegocio,p.id),
+      el('div',{class:'j-main'},[
+        el('h3',{class:'j-title'},[btn]),
+        el('p',{class:'j-co',text:p.tipoNegocio+' · '+p.local}),
+        el('p',{class:'j-meta',text:p.orcamento+' · '+p.prazo}),
+        el('div',{class:'j-foot'},[
+          isNew(p)&&el('span',{class:'badge badge-new',text:'Novo'}),
+          el('span',{text:ago(p.ts)}),
+          p.exemplo&&el('span',{class:'badge',text:'exemplo'}),
+          p.mine&&el('span',{class:'badge badge-mine',text:'seu pedido'})
+        ])
+      ]),
+      bmButton(p.id)
+    ]);
+  }
+  function renderPedidos(){
+    var f=fil(),list=filtered(),ul=$('#jlist');
+    ul.replaceChildren();
+    var active=!!(f.q||f.loc||f.serv||f.orc||f.remoto||f.novas||f.salvas);
+    $('#f-clear').hidden=!active;
+    $('#pedidos-count').textContent=list.length+(list.length===1?' vaga':' vagas')+(active?' com esses filtros':' abertas');
+    if(!list.some(function(p){return p.id===sel;}))sel=list.length?list[0].id:null;
+    if(!list.length){
+      var clear=el('button',{class:'btn btn-sm',type:'button',text:'Limpar filtros'});
+      clear.addEventListener('click',function(){clearFilters();renderPedidos();});
+      ul.append(el('li',{class:'empty'},[el('code',{text:'$ nenhuma vaga encontrada'}),el('p',{text:'Tente outra palavra ou remova algum filtro.'}),clear]));
+    }else list.forEach(function(p){ul.append(jobItem(p));});
+    $('#n-dev').textContent=allPedidos().length;
+    if(sel!==detailFor)renderDetail();
+    syncSaved();
+  }
+  function select(id,open){
+    sel=id;
+    $$('#jlist .jitem').forEach(function(li){li.setAttribute('aria-current',String(Number(li.dataset.id)===id));});
+    renderDetail();
+    var d=$('#detail');d.scrollTop=0;
+    if(open&&mqMobile.matches){
+      $('#board').dataset.view='detail';
+      $('#board').scrollIntoView({block:'start'});
+    }
+  }
+  function renderDetail(){
+    var box=$('#detail');box.replaceChildren();
+    detailFor=sel;
+    var p=findPedido(sel);
+    if(!p){box.append(el('div',{class:'d-empty'},[el('code',{text:'$ selecione uma vaga'}),el('p',{text:'Os detalhes do pedido aparecem aqui.'})]));return;}
+    var contact=contactBox(p.contato);
+    var save=el('button',{class:'btn','data-save':p.id,type:'button','aria-pressed':String(isSaved(p.id))},[icon('bm'),el('span',{class:'lbl',text:isSaved(p.id)?'Salva':'Salvar'})]);
+    save.addEventListener('click',function(){toggleSave(p.id);});
+    var acts=[revealBtn(contact),save];
+    if(p.mine){
+      var close=el('button',{class:'btn',type:'button',text:'Encerrar pedido'});
+      close.addEventListener('click',function(){closePedido(p.id);});
+      acts.push(close);
+    }
+    var back=el('button',{class:'back',type:'button'},[icon('back'),'Voltar às vagas']);
+    back.addEventListener('click',function(){
+      $('#board').dataset.view='list';
+      var cur=$('#jlist .jitem[aria-current="true"] .job-link');
+      if(cur){cur.focus({preventScroll:true});cur.scrollIntoView({block:'center'});}
+    });
+    var sim=allPedidos().filter(function(x){return x.id!==p.id&&x.servico===p.servico;});
+    if(!sim.length)sim=allPedidos().filter(function(x){return x.id!==p.id&&x.tipoNegocio===p.tipoNegocio;});
+    sim=sim.slice(0,3);
+    var simSec=null;
+    if(sim.length){
+      var ul=el('ul',{class:'sim'});
+      sim.forEach(function(x){
+        var b=el('button',{type:'button'},[logo(x.tipoNegocio,x.id,36),el('span',{},[el('b',{text:x.titulo}),el('small',{text:x.tipoNegocio+' · '+x.local})])]);
+        b.addEventListener('click',function(){select(x.id,false);});
+        ul.append(el('li',{},[b]));
+      });
+      simSec=el('div',{class:'d-sec'},[el('h4',{text:'Pedidos parecidos'}),ul]);
+    }
+    function fact(l,v){return el('div',{},[el('dt',{text:l}),el('dd',{text:v})]);}
+    box.append(
+      el('div',{class:'d-head'},[
+        back,
+        el('div',{class:'d-id'},[
+          logo(p.tipoNegocio,p.id,56),
+          el('div',{},[
+            el('h2',{class:'d-title',text:p.titulo}),
+            el('p',{class:'d-co',text:p.tipoNegocio+' · '+p.local+(isRemote(p)?'':' · presencial ou híbrido')}),
+            el('div',{class:'d-meta'},[
+              el('span',{class:'st',text:'aberto'}),el('span',{text:'#'+p.id}),el('span',{text:ago(p.ts)}),
+              isNew(p)&&el('span',{class:'badge badge-new',text:'Novo'}),
+              p.exemplo&&el('span',{class:'badge',text:'exemplo'}),
+              p.mine&&el('span',{class:'badge badge-mine',text:'seu pedido'})
+            ])
+          ])
+        ]),
+        el('div',{class:'d-act'},acts),
+        contact
+      ]),
+      el('div',{class:'d-body'},[
+        el('dl',{class:'facts'},[fact('Serviço',p.servico),fact('Orçamento',p.orcamento),fact('Prazo',p.prazo),fact('Local',p.local),fact('Modalidade',isRemote(p)?'Remoto':'Presencial ou híbrido'),fact('Publicado',ago(p.ts))]),
+        el('div',{class:'d-sec'},[el('h4',{text:'Sobre o pedido'}),el('p',{text:p.descricao})]),
+        el('div',{class:'d-sec'},[el('h4',{text:'Como propor'}),el('p',{text:'Clique em “Ver contato” e envie um exemplo de trabalho parecido, o prazo que você estima e o valor. Pedidos com proposta objetiva costumam ser respondidos primeiro.'})]),
+        simSec
+      ])
+    );
+  }
+  function closePedido(id){
+    store.pedidos=store.pedidos.filter(function(x){return x.id!==id;});
+    store.saved=store.saved.filter(function(x){return x!==id;});
+    persist();renderAll();toast('Pedido #'+id+' encerrado.');
+  }
+
+  /* ---------- empresa ---------- */
+  function renderMine(){
+    var ul=$('#mine-list');ul.replaceChildren();
+    if(!store.pedidos.length){
+      ul.append(el('li',{class:'empty'},[el('code',{text:'$ nenhum pedido ainda'}),el('p',{text:'Quando você publicar, o pedido aparece aqui e na busca dos devs.'})]));
+      return;
+    }
+    store.pedidos.slice().sort(function(a,b){return b.ts-a.ts;}).forEach(function(p){
+      var view=el('button',{class:'btn btn-sm',type:'button',text:'Ver na busca'});
+      view.addEventListener('click',function(){clearFilters();renderPedidos();select(p.id,true);go('dev');});
+      var close=el('button',{class:'btn btn-sm',type:'button',text:'Encerrar'});
+      close.addEventListener('click',function(){closePedido(p.id);});
+      ul.append(el('li',{class:'mrow'},[
+        logo(p.tipoNegocio,p.id,40),
+        el('div',{class:'mr-main'},[el('p',{class:'mr-t',text:p.titulo}),el('p',{class:'mr-m',text:'#'+p.id+' · aberto · '+ago(p.ts)})]),
+        el('div',{class:'mr-a'},[view,close])
+      ]));
+    });
+  }
+  function renderMini(){
+    var ul=$('#mini-list');ul.replaceChildren();
+    allServicos().slice(0,3).forEach(function(o){
+      var b=el('button',{type:'button'},[logo(o.nome,o.id,40,true),el('span',{},[el('b',{text:o.titulo}),el('small',{text:o.nome+' · a partir de '+money(o.preco)})])]);
+      b.addEventListener('click',function(){go('empresa-devs');});
+      ul.append(el('li',{class:'mini'},[b]));
+    });
+  }
+
+  /* ---------- devs ---------- */
+  function devCard(o){
+    var contact=contactBox(o.contato);
+    var acts=[revealBtn(contact)];
+    if(o.mine){
+      var rm=el('button',{class:'btn',type:'button',text:'Remover'});
+      rm.addEventListener('click',function(){
+        store.servicos=store.servicos.filter(function(x){return x.id!==o.id;});
+        persist();renderAll();toast('Anúncio removido.');
+      });
+      acts.push(rm);
+    }
+    var link=(o.portfolio&&o.portfolio.indexOf('https://')===0)?el('a',{href:o.portfolio,target:'_blank',rel:'noopener noreferrer',text:'Portfólio'}):null;
+    return el('article',{class:'dcard'},[
+      el('div',{class:'dc-top'},[
+        logo(o.nome,o.id,44,true),
+        el('div',{},[el('p',{class:'dc-who',text:o.nome}),el('p',{class:'dc-sub',text:ago(o.ts)})]),
+        o.exemplo&&el('span',{class:'badge',style:'margin-left:auto',text:'exemplo'}),
+        o.mine&&el('span',{class:'badge badge-mine',style:'margin-left:auto',text:'seu anúncio'})
+      ]),
+      el('h3',{text:o.titulo}),
+      el('p',{class:'d',text:o.descricao}),
+      el('div',{class:'tags'},[el('span',{class:'tag tag-a',text:o.servico})].concat((o.stack||[]).map(function(s){return el('span',{class:'tag',text:s});}))),
+      el('div',{class:'dc-foot'},[
+        el('div',{class:'price'},[el('small',{text:'a partir de'}),money(o.preco)]),
+        el('div',{class:'pz'},['prazo médio',el('br'),o.prazo]),
+        link
+      ]),
+      el('div',{class:'d-act'},acts),
+      contact
+    ]);
+  }
+  function renderDevs(){
+    var q=$('#d-q').value.trim(),s=$('#d-serv').value;
+    var list=allServicos().filter(function(o){
+      if(s&&o.servico!==s)return false;
+      if(!q)return true;
+      var hay=norm([o.nome,o.titulo,o.descricao,o.servico,(o.stack||[]).join(' ')].join(' '));
+      return norm(q).split(/\s+/).filter(Boolean).every(function(w){return hay.indexOf(w)>-1;});
+    });
+    $('#devs-count').textContent=list.length+(list.length===1?' anúncio':' anúncios');
+    var box=$('#devs-list');box.replaceChildren();
+    if(!list.length)box.append(el('div',{class:'empty box',style:'grid-column:1/-1'},[el('code',{text:'$ nenhum dev encontrado'}),el('p',{text:'Tente outra tecnologia ou remova o filtro de serviço.'})]));
+    else list.forEach(function(o){box.append(devCard(o));});
+  }
+  function renderMyAds(){
+    var box=$('#my-ads');box.replaceChildren();
+    if(!store.servicos.length){
+      box.append(el('div',{class:'empty'},[el('code',{text:'$ nenhum anúncio ainda'}),el('p',{text:'Publique o formulário ao lado e seu anúncio aparece aqui e na busca das empresas.'})]));
+      return;
+    }
+    var wrap=el('div',{style:'display:grid;gap:12px;padding:14px'});
+    store.servicos.slice().sort(function(a,b){return b.ts-a.ts;}).forEach(function(o){wrap.append(devCard(o));});
+    box.append(wrap);
+  }
+
+  /* ---------- hero ---------- */
+  function renderHero(){
+    var p=allPedidos()[0],o=allServicos()[0];
+    var tc=$('#hero-job');tc.replaceChildren();
+    tc.append(
+      el('span',{class:'mono',text:'#'+p.id+' · aberto · '+ago(p.ts)+(p.exemplo?' · exemplo':'')}),
+      el('strong',{text:p.titulo}),
+      el('span',{style:'font-size:.875rem',text:p.tipoNegocio+' · '+p.local}),
+      el('span',{class:'tags'},[el('span',{class:'tag tag-a',text:p.servico})]),
+      el('span',{class:'tc-foot'},[el('span',{text:p.orcamento}),el('span',{text:'Abrir vaga →'})])
+    );
+    var td=$('#hero-dev');td.replaceChildren();
+    td.append(
+      el('span',{class:'mono',text:o.nome+' · anúncio'+(o.exemplo?' · exemplo':'')}),
+      el('strong',{text:o.titulo}),
+      el('span',{class:'price'},[money(o.preco)])
+    );
+    $('#st-vagas').textContent=allPedidos().length;
+    $('#st-devs').textContent=allServicos().length;
+    $('#st-serv').textContent=SERVICOS.length;
+    $('#hero-job').onclick=function(e){e.preventDefault();clearFilters();renderPedidos();select(p.id,true);go('dev');};
+  }
+  function renderAll(){renderPedidos();renderMine();renderMini();renderDevs();renderMyAds();renderHero();}
+
+  /* ---------- formulários ---------- */
+  function val(fd,k){return String(fd.get(k)||'').trim();}
+  $('#form-pedido').addEventListener('submit',function(e){
+    e.preventDefault();
+    var f=e.currentTarget,fd=new FormData(f);
+    var p={id:store.next++,titulo:val(fd,'titulo'),tipoNegocio:val(fd,'tipoNegocio'),local:val(fd,'local'),servico:val(fd,'servico'),descricao:val(fd,'descricao'),orcamento:val(fd,'orcamento'),prazo:val(fd,'prazo'),contato:val(fd,'contato'),ts:Date.now(),mine:true};
+    store.pedidos.push(p);persist();f.reset();renderAll();
+    toast('Pedido #'+p.id+' publicado. Ele já aparece nas vagas.');
+    $('#mine-block').scrollIntoView({behavior:reduced()?'auto':'smooth',block:'nearest'});
+  });
+  $('#form-servico').addEventListener('submit',function(e){
+    e.preventDefault();
+    var f=e.currentTarget,fd=new FormData(f);
+    var stack=val(fd,'stack').split(',').map(function(s){return s.trim().slice(0,24);}).filter(Boolean).slice(0,8);
+    var o={id:'u'+(store.next++),nome:val(fd,'nome'),titulo:val(fd,'titulo'),servico:val(fd,'servico'),stack:stack,preco:Number(val(fd,'preco'))||0,prazo:val(fd,'prazo'),descricao:val(fd,'descricao'),portfolio:val(fd,'portfolio'),contato:val(fd,'contato'),ts:Date.now(),mine:true};
+    store.servicos.push(o);persist();f.reset();renderAll();
+    toast('Anúncio publicado. Ele já aparece para as empresas.');
+    $('#my-ads').scrollIntoView({behavior:reduced()?'auto':'smooth',block:'nearest'});
+  });
+
+  /* ---------- tema e cor ---------- */
+  var root=document.documentElement;
+  function effectiveTheme(){return root.dataset.theme||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');}
+  function syncThemeIcon(){var dark=effectiveTheme()==='dark';$('#ic-sun').hidden=!dark;$('#ic-moon').hidden=dark;}
+  function applyPrefs(){
+    root.dataset.accent=store.accent;
+    if(store.theme)root.dataset.theme=store.theme;else delete root.dataset.theme;
+    syncThemeIcon();
+  }
+  $('#theme-btn').addEventListener('click',function(){store.theme=effectiveTheme()==='dark'?'light':'dark';persist();applyPrefs();});
+  try{window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',syncThemeIcon);}catch(e){}
+  ACCENTS.forEach(function(a){
+    var inp=el('input',{type:'radio',name:'accent',value:a.id,'aria-label':a.nome});
+    inp.checked=a.id===store.accent;
+    inp.addEventListener('change',function(){store.accent=a.id;persist();applyPrefs();});
+    var dot=el('span',{class:'sw','aria-hidden':'true'});dot.style.setProperty('--sw',a.sw);
+    $('#swatches').append(el('label',{title:a.nome},[inp,dot]));
+  });
+
+  /* ---------- abas e rotas por hash ---------- */
+  var ROUTES={'empresa':{tab:'empresa',sub:'publicar'},'empresa-devs':{tab:'empresa',sub:'devs'},'dev':{tab:'dev',sub:'vagas'},'dev-servicos':{tab:'dev',sub:'anunciar'}};
+  var last={empresa:'empresa',dev:'dev'};
+  function setSel(b,on){b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;}
+  function route(scroll){
+    var h=location.hash.slice(1),key=ROUTES[h]?h:'empresa',r=ROUTES[key];
+    last[r.tab]=key;
+    var emp=r.tab==='empresa';
+    setSel($('#tab-empresa'),emp);setSel($('#tab-dev'),!emp);
+    $('#panel-empresa').hidden=!emp;$('#panel-dev').hidden=emp;
+    ['publicar','devs','vagas','anunciar'].forEach(function(s){
+      var on=s===r.sub;
+      setSel($('#sub-'+s),on);
+      $('#view-'+s).hidden=!on;
+    });
+    if(scroll)$('#panels').scrollIntoView({behavior:reduced()?'auto':'smooth',block:'start'});
+  }
+  $$('[data-tab]').forEach(function(b){b.addEventListener('click',function(){go(last[b.dataset.tab]);});});
+  $$('[data-go]').forEach(function(b){b.addEventListener('click',function(){go(b.dataset.go);});});
+  $('#brand').addEventListener('click',function(e){e.preventDefault();window.scrollTo({top:0,behavior:reduced()?'auto':'smooth'});});
+  $$('[role=tablist]').forEach(function(list){
+    list.addEventListener('keydown',function(e){
+      if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
+      var tabs=$$('[role=tab]',list),i=tabs.indexOf(document.activeElement);
+      if(i<0)return;
+      var n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];
+      n.focus();n.click();
+    });
+  });
+  window.addEventListener('hashchange',function(){route(true);});
+
+  /* ---------- início ---------- */
+  SERVICOS.forEach(function(s,i){
+    $('#p-servicos').append(el('label',{class:'chip'},[el('input',{type:'radio',name:'servico',value:s,required:i===0}),el('span',{text:s})]));
+  });
+  NEGOCIOS.forEach(function(n){$('#tipos-negocio').append(el('option',{value:n}));});
+  fillSelect($('#p-orc'),ORCAMENTOS,'Escolha uma faixa');
+  fillSelect($('#p-prazo'),PRAZOS,'Escolha um prazo');
+  fillSelect($('#f-serv'),SERVICOS,'Todos os serviços');
+  fillSelect($('#f-orc'),ORCAMENTOS,'Qualquer orçamento');
+  fillSelect($('#d-serv'),SERVICOS,'Todos os serviços');
+  fillSelect($('#s-servico'),SERVICOS,'Escolha o serviço');
+  fillSelect($('#s-prazo'),PRAZOS_OFERTA,'Escolha um prazo');
+
+  ['#f-q','#f-loc'].forEach(function(s){$(s).addEventListener('input',renderPedidos);});
+  ['#f-serv','#f-orc','#f-sort'].forEach(function(s){$(s).addEventListener('change',renderPedidos);});
+  ['#chip-remoto','#chip-novas','#chip-salvas'].forEach(function(s){
+    $(s).addEventListener('click',function(){var b=$(s);b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));renderPedidos();});
+  });
+  $('#f-clear').addEventListener('click',function(){clearFilters();renderPedidos();});
+  $('#search-form').addEventListener('submit',function(e){e.preventDefault();renderPedidos();$('#board').scrollIntoView({behavior:reduced()?'auto':'smooth',block:'start'});});
+  $('#d-q').addEventListener('input',renderDevs);
+  $('#d-serv').addEventListener('change',renderDevs);
+
+  applyPrefs();
+  renderAll();
+  route(false);
+})();
+</script>
+
+</body></html>
